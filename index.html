@@ -275,6 +275,17 @@
     .page { padding-bottom: 0; }
     .hero { height: calc(790px + var(--M, 0px)); }
   }
+
+  /* Desktop: the art keeps its design size when a message under 가입하기 makes the top section taller,
+     so the $700 never slides under the panel. The space below the art continues the art's bottom edge. */
+  @media (min-width: 1024px) {
+    .hero { background-size: auto 790px; }
+    .hero::before { content: ""; position: absolute; top: 790px; bottom: 0; left: 50%; width: 1920px; transform: translateX(-50%);
+      background: linear-gradient(180deg, rgba(0, 0, 80, 0) 0, #000050 100px), linear-gradient(90deg, #000050 0%, #000050 1.56%, #000050 3.13%, #010152 4.69%, #010153 6.25%, #000254 7.81%, #000456 9.38%, #000458 10.94%, #00045A 12.5%, #00065F 14.07%, #000963 15.63%, #010D68 17.19%, #010D6B 18.75%, #081D80 20.32%, #021C88 21.88%, #002194 23.44%, #012BA3 25.01%, #0432AE 26.57%, #1752C5 28.13%, #1279DF 29.7%, #1893F2 31.26%, #0B4CD5 32.82%, #0641CA 34.38%, #033FC4 35.95%, #0C3EBD 37.51%, #0B34A7 39.07%, #0C35A2 40.64%, #113AA4 42.2%, #0D3DAF 43.76%, #173FA1 45.32%, #103BA1 46.89%, #053EB9 48.45%, #1847B0 50.01%, #254AA1 51.55%, #1F4CB0 53.11%, #1B45A2 54.68%, #1443AF 56.24%, #123FA9 57.8%, #0C3DAE 59.36%, #0B3FB7 60.93%, #1049CA 62.49%, #1A7FEA 64.05%, #0FA2FB 65.62%, #0FA5FD 67.18%, #139CF8 68.74%, #122B9E 70.3%, #01127C 71.87%, #000D74 73.43%, #000B6E 74.99%, #010A6C 76.56%, #00096C 78.12%, #112593 79.68%, #05137B 81.25%, #000C73 82.81%, #010E73 84.37%, #010C6F 85.93%, #000766 87.5%, #000561 89.06%, #010360 90.62%, #00045E 92.19%, #00045E 93.75%, #00045E 95.31%, #00045E 96.87%, #00045B 98.44%, #00045B 100%); pointer-events: none; }
+  }
+  @media (min-width: 1921px) {
+    .hero { background-color: #000050; background-size: auto 790px, 100% 790px; }
+  }
 </style>
 </head>
 <body>
