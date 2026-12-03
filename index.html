@@ -100,6 +100,12 @@
   .status:empty { display: none; }
   .status.is-error { padding: 8px 12px; background: #FFF1EE; color: #9A2A0D; }
   .status.is-info { padding: 8px 12px; background: #EAF3FF; color: #1D4B8F; }
+  .status .st-msg { display: block; }
+  .status .st-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .status .st-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 36px; padding: 0 16px; border-radius: 999px; background: #1D4B8F; color: #fff; font-size: 13px; font-weight: 700; text-decoration: none; }
+  .status .st-copy { min-height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #A9C3EC; background: #fff; color: #1D4B8F; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  .status .st-btn:focus-visible, .status .st-copy:focus-visible { outline: 2px solid #1D4B8F; outline-offset: 2px; }
+  .status .st-url { display: block; margin-top: 8px; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #4A6797; word-break: break-all; -webkit-user-select: all; user-select: all; }
 
   /* Section titles */
   .sec-title { margin: 0; text-align: center; font-size: 20px; font-weight: 800; line-height: 29px; color: var(--blue); }
@@ -486,10 +492,12 @@
       stickySignup: 'Sign up'
     };
     var MSG = {
-      ko: { errEmail: '올바른 이메일 주소를 입력해 주세요.', info: '검토용 초안입니다. 실제 페이지에서는 가입 후 앱 스토어로 이동해 TMGM 앱을 다운로드합니다. 입력하신 정보는 전송되거나 저장되지 않습니다.' },
-      en: { errEmail: 'Please enter a valid email address.', info: 'This is a review draft. On the live page, clients go to the app store to download the TMGM app after signing up. Nothing you enter is sent or saved.' }
+      ko: { errEmail: '올바른 이메일 주소를 입력해 주세요.', info: '검토용 초안입니다. 실제 페이지에서는 가입 직후 아래 링크로 바로 이동합니다. 앱이 없으면 Google Play에서 TMGM 앱을 다운로드하고, 이미 앱이 있으면 $700 캐시백 페이지가 열립니다. 입력하신 정보는 전송되거나 저장되지 않습니다.', app: 'TMGM 앱 다운로드', copy: '링크 복사', copied: '복사됨' },
+      en: { errEmail: 'Please enter a valid email address.', info: 'This is a review draft. On the live page, clients go straight to the link below right after signing up. New users download the TMGM app from Google Play, and people who already have it go to the $700 cashback page. Nothing you enter is sent or saved.', app: 'Get the TMGM app', copy: 'Copy link', copied: 'Copied' }
     };
 
+    // The latest OneLink (Raine, 3 Dec), shown after 가입하기 so reviewers can try it and copy it.
+    var ONELINK = 'https://tmgm.onelink.me/4CHy/347nbolg?appRoute=https://touch.exazeritoj.com/eventDetail/405?reward_method_new=2';
     var form = document.getElementById('signup');
     var email = document.getElementById('kr-email');
     var status = document.getElementById('form-status');
@@ -549,8 +557,30 @@
 
     function showStatus(kind, text) {
       status.className = 'status ' + (kind === 'error' ? 'is-error' : 'is-info');
-      status.textContent = text;
+      status.textContent = '';
+      if (kind === 'error') { status.textContent = text; syncHero(); return; }
+      var msg = document.createElement('span'); msg.className = 'st-msg'; msg.textContent = text;
+      var row = document.createElement('span'); row.className = 'st-row';
+      var app = document.createElement('a'); app.className = 'st-btn'; app.href = ONELINK; app.target = '_blank'; app.rel = 'noopener';
+      app.textContent = MSG[lang].app;
+      var copy = document.createElement('button'); copy.type = 'button'; copy.className = 'st-copy'; copy.textContent = MSG[lang].copy;
+      copy.addEventListener('click', function () { copyLink(copy); });
+      var url = document.createElement('span'); url.className = 'st-url'; url.textContent = ONELINK;
+      row.appendChild(app); row.appendChild(copy);
+      status.appendChild(msg); status.appendChild(row); status.appendChild(url);
       syncHero();
+    }
+
+    // Copy the OneLink; if the browser blocks it, select the link so it can be copied by hand.
+    function copyLink(btn) {
+      function done() { btn.textContent = MSG[lang].copied; setTimeout(function () { btn.textContent = MSG[lang].copy; }, 1800); }
+      function byHand() {
+        var u = status.querySelector('.st-url'); if (!u) return;
+        var r = document.createRange(); r.selectNodeContents(u);
+        var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+        try { if (document.execCommand('copy')) done(); } catch (e) {}
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(ONELINK).then(done, byHand); } else { byHand(); }
     }
 
     // Draft only: nothing typed here is sent or stored anywhere.
